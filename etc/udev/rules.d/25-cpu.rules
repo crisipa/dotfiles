@@ -1,0 +1,13 @@
+# disable cpu freq boost
+DEVPATH=="/devices/system/cpu/*", ATTR{cpufreq/boost}="0"
+# ACTION=="add", KERNEL=="cpu", ATTR{cpufreq/policy?/boost}="0"
+
+# set max freq to 3.2GHz
+# ACTION=="add", DEVPATH=="/devices/system/cpu/*", ATTR{cpufreq/amd_pstate_max_freq}="3200000", ATTR{cpufreq/amd_pstate_highest_perf}="110"
+DEVPATH=="/devices/system/cpu/*", ATTR{cpufreq/scaling_max_freq}="3200000"
+# set min freq to 400Mhz
+# ACTION=="add", DEVPATH=="/devices/system/cpu/*", ATTR{cpufreq/amd_pstate_lowest_nonlinear_freq}="400000"
+DEVPATH=="/devices/system/cpu/*", ATTR{cpufreq/scaling_min_freq}="400000"
+
+# set epp policy
+DEVPATH=="/devices/system/cpu/*", ATTR{cpufreq/energy_performance_preference}="balance_power"

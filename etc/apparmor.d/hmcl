@@ -1,0 +1,166 @@
+abi <abi/4.0>,
+
+include <tunables/global>
+
+profile hmcl /usr/bin/hmcl{-bin,} {
+  include <abstractions/base>
+  include <abstractions/bash>
+
+  /usr/bin/bash ix,
+  /usr/bin/hmcl-bin r,
+
+  @{lib}/jvm/java-@{d}{@{d},}-openjdk/bin/java Pix -> hmcl_java,
+
+  include if exists <local/hmcl>
+}
+
+profile hmcl_java {
+    # abstractions
+    include <abstractions/base>
+    include <abstractions/icons>
+    include <abstractions/fonts-strict>
+    include <abstractions/cgroup-limits>
+    include <abstractions/X-strict>
+    include <abstractions/graphics>
+
+    # jvm
+    @{lib}/jvm/                                                r,
+    @{lib}/jvm/java-@{d}{@{d},}-openjdk/bin/                 r,
+    @{lib}/jvm/java-@{d}{@{d},}-openjdk/bin/java             r,
+    @{lib}/jvm/java-@{d}{@{d},}-openjdk/lib/*          r,
+    @{lib}/jvm/java-@{d}{@{d},}-openjdk/lib/*     mr,
+    @{lib}/jvm/java-@{d}{@{d},}-openjdk/lib/**          r,
+    @{lib}/jvm/java-@{d}{@{d},}-openjdk/lib/** mr,
+    /etc/java@{d}{@{d},}-openjdk/** r,
+    /etc/ca-certificates/extracted/java-cacerts.jks r,
+
+    ptrace read   peer=hmcl*,
+
+    # net
+    /etc/hosts          r,
+    /etc/nsswitch.conf  r,
+    /etc/resolv.conf    r,
+    network tcp,
+    network udp,
+    # some mods？
+    # network netlink raw,
+
+    # cache
+    owner /tmp/**      rw,
+
+    # openjfx
+    owner @{HOME}/.openjfx/cache/@{int2}+@{int2}/@{arch}/                           r,
+    owner @{HOME}/.openjfx/cache/@{int2}+@{int2}/@{arch}/*                mr,
+
+    # hmcl
+    owner @{user_share_dirs}/hmcl/                                        r,
+    owner @{user_share_dirs}/hmcl/**                            r,
+    owner @{HOME}/.hmcl/    r,
+    owner @{HOME}/.hmcl/*   rw,
+    owner @{HOME}/.hmcl/**  rw,
+
+    # minecraft
+    owner @{HOME}/.minecraft/   r,
+    owner @{HOME}/.minecraft/** rwk,
+    owner @{HOME}/.minecraft/versions/*/natives-linux-@{arch}/*  m,
+
+    # audio
+    /etc/pipewire/client.conf.d/ r,
+    /usr/share/openal/hrtf/ r,
+    /usr/share/pipewire/client.conf r,
+
+    /usr/share/java/hmcl-bin/hmcl-bin.jar r,
+    owner @{PROC}/@{pid}/cmdline r,
+
+    # neoforge
+    owner /tmp/neoforge-installer*.jar rw,
+    owner /tmp/neoforge_installer*/ rw,
+    owner /tmp/neoforge_installer*/*.tmp rw,
+
+
+    #     @{lib}/libproxy/libpxbackend-1.0.so                        mr,
+
+    /usr/share/glib-2.0/schemas/gschemas.compiled r,
+    /usr/share/gtk-3.0/settings.ini r,
+    /usr/share/hwdata/pci.ids r,
+    /usr/share/libdrm/*.ids r,
+    /usr/share/themes/** r,
+    /usr/share/X11/locale/locale.alias r,
+    /usr/share/X11/locale/locale.dir r,
+    /usr/share/X11/locale/** r,
+
+    @{lib}/gio/modules/                                        r,
+    @{lib}/gio/modules/giomodule.cache                         r,
+    @{lib}/gio/modules/*                       mr,
+    @{lib}/gtk-3.0/modules/* mr,
+    @{lib}/gconv/gconv-modules.cache                           r,
+    @{lib}/gdk-pixbuf-2.0/*/loaders.cache                 r,
+    @{lib}/os-release                                          r,
+    #     owner @{HOME}/ r,
+    owner @{user_config_dirs}/dconf/user r,
+    owner @{user_config_dirs}/gtk-3.0/colors.css r,
+    owner @{user_config_dirs}/gtk-3.0/gtk.css r,
+    owner @{user_config_dirs}/gtk-3.0/settings.ini r,
+
+    #     owner /tmp/hsperfdata_*/ r,
+    #     owner /tmp/hsperfdata_*/@{int} rwk,
+    #
+    owner @{run}/user/@{uid}/dconf/user rw,
+
+    @{sys}/devices/@{pci}/hwmon/ r,
+    @{sys}/devices/@{pci}/modalias r,
+    #     @{sys}/kernel/mm/hugepages/ r,
+    #     @{sys}/kernel/mm/transparent_hugepage/enabled r,
+    #     @{sys}/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+    #     @{sys}/kernel/mm/transparent_hugepage/shmem_enabled r,
+
+    @{lib}/jvm/java-@{d}{@{d},}-openjdk/lib/jspawnhelper Pix -> hmcl_jspawnhelper,
+    @{lib}/jvm/java-@{d}{@{d},}-openjdk/bin/java Pix -> &hmcl_java,
+
+    include if exists <local/hmcl_java>
+}
+
+profile hmcl_jspawnhelper {
+    # abstractions
+    include <abstractions/base>
+
+    @{lib}/jvm/                         r,
+    @{lib}/jvm/java-@{d}{@{d},}-openjdk/lib/* r,
+
+    # net
+    /etc/hosts          r,
+    /etc/nsswitch.conf  r,
+    /etc/resolv.conf    r,
+    network tcp,
+    network udp,
+
+    owner @{PROC}/@{pid}/fd/ r,
+
+    /usr/share/java/hmcl-bin/hmcl-bin.jar r,
+
+    owner @{HOME}/.hmcl/dependencies/linux-@{arch}/openjfx/*.jar r,
+    owner @{HOME}/.hmcl/logs/*.log w,
+
+    owner @{HOME}/.minecraft/libraries/** r,
+    owner @{HOME}/.minecraft/versions/** r,
+    owner @{HOME}/.minecraft/versions/*/logs/* rw,
+    owner @{HOME}/.minecraft/versions/*/natives-linux-@{arch}/* r,
+
+    @{lib}/jvm/java-@{d}{@{d},}-openjdk/bin/java Pix -> hmcl_java,
+    @{bin}/fc-match  Pix -> hmcl_jspawnhelper_fc-match,
+    @{bin}/ldconfig  Pix -> hmcl_jspawnhelper_ldconfig,
+    @{bin}/lspci     pix -> lspci,
+
+    include if exists <local/hmcl_jspawnhelper>
+}
+
+profile hmcl_jspawnhelper_fc-match {
+  include <abstractions/fonts-strict>
+
+  @{bin}/fc-match r,
+}
+
+profile hmcl_jspawnhelper_ldconfig {
+  @{bin}/ldconfig r,
+  @{lib}/gconv/gconv-modules.cache r,
+}

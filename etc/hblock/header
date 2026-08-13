@@ -1,0 +1,30 @@
+# Static table lookup for hostnames.
+# See hosts(5) for details.
+
+# 这里的内容会放在生成的hosts的头部
+
+# magic addr
+
+# localhost
+127.0.0.1   localhost
+::1         localhost ipv6-localhost ipv6-loopback
+
+# special IPv6 addresses
+fe00::0 ipv6-localnet
+ff00::0 ipv6-mcastprefix
+ff02::1 ipv6-allnodes
+ff02::2 ipv6-allrouters
+ff02::3 ipv6-allhosts
+
+# dns
+
+# alidns
+223.5.5.5 dns.alidns.com
+2400:3200::1 dns.alidns.com
+
+# dnspod
+120.53.53.53 dns.pub
+120.53.53.53 doh.pub
+120.53.53.53 dot.pub
+
+# end

@@ -1,0 +1,44 @@
+abi <abi/4.0>,
+
+include <tunables/global>
+
+@{att} = /att/caddy/
+
+profile caddy /usr/bin/caddy flags=(attach_disconnected,attach_disconnected.path=@{att}) {
+  include <abstractions/base>
+
+  # net
+  capability net_bind_service,
+  network inet stream port=80,
+  network inet6 stream port=80,
+  network inet stream port=443,
+  network inet6 stream port=443,
+  network inet dgram port=443,
+  network inet6 dgram port=443,
+  network netlink raw,
+  /etc/host.conf r,
+  /etc/hosts r,
+  /etc/nsswitch.conf r,
+  /etc/resolv.conf r,
+
+
+  /usr/bin/caddy mr,
+  owner @{PROC}/@{pid}/cgroup r,
+
+  # conf
+  owner /etc/caddy/Caddyfile r,
+
+  owner /etc/caddy/conf.d/* r,
+  owner /etc/caddy/conf.d/** r,
+
+  # var
+  owner /var/lib/caddy/* rw,
+  owner /var/lib/caddy/** rw,
+
+  # cert
+  /etc/ssl/ r,
+  /etc/ssl/certs/ r,
+  /etc/ca-certificates/** r,
+
+  include if exists <local/caddy>
+}

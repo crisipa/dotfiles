@@ -1,0 +1,72 @@
+# hosts 订阅源
+
+# jsdelivr
+# gcore.jsdelivr.net
+# cdn.jsdelivr.net
+
+# pcdn
+# https://cdn.jsdelivr.net/gh/crisipa/dotfiles@main/ext/hosts/pcdn.txt
+# httpdns
+# https://cdn.jsdelivr.net/gh/crisipa/dotfiles@main/ext/hosts/httpdns.txt
+
+# adsdk
+https://gcore.jsdelivr.net/gh/TG-Twilight/AWAvenue-Ads-Rule@main/Filters/AWAvenue-Ads-Rule-hosts.txt
+
+# 217heidai/adblockfilters
+https://gcore.jsdelivr.net/gh/217heidai/adblockfilters@main/rules/adblockhosts.txt
+
+# hagezi/dns-blocklists
+# include in 217heidai/adblockfilters
+# https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/hosts/multi.txt
+# https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/hosts/multi-compressed.txt
+# doh
+# https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/hosts/doh.txt
+# https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/doh.txt
+
+# adaway
+# mobile ad
+# https://adaway.org/hosts.txt
+
+# Malicious URL Blocklist
+https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-hosts-online.txt
+# Phishing URL Blocklist
+https://malware-filter.gitlab.io/malware-filter/phishing-filter-hosts.txt
+
+# coin miner
+https://gcore.jsdelivr.net/gh/hoshsadiq/adblock-nocoin-list@master/hosts.txt
+
+# hblock
+# https://github.com/hectorm/hblock/blob/master/SOURCES.md
+# uBlock
+https://gitlab.com/hectorm/hmirror/-/raw/master/data/ublock/list.txt
+# uBlock - Badware
+https://gitlab.com/hectorm/hmirror/-/raw/master/data/ublock-badware/list.txt
+# uBlock - Privacy
+https://gitlab.com/hectorm/hmirror/-/raw/master/data/ublock-privacy/list.txt
+# easylist
+# https://gcore.jsdelivr.net/gh/hectorm/hmirror@master/data/easylist/list.txt
+# easyprivacy
+# https://gcore.jsdelivr.net/gh/hectorm/hmirror@master/data/easyprivacy/list.txt
+# easylist china
+# https://gitlab.com/hectorm/hmirror/-/raw/master/data/easylist-zho/list.txt
+
+# r-a-y/mobile-hosts
+# included in 217heidai/adblockfilters
+# not include : AdguardTracking AdguardMobileSpyware
+# AdguardTrackingProtection 部分包含 AdguardCNAME
+# 启用 AdguardCNAME 规则可能破坏某些网站
+# AdguardDNS
+# https://gcore.jsdelivr.net/gh/r-a-y/mobile-hosts@master/AdguardDNS.txt
+# AdguardTracking.txt
+https://gcore.jsdelivr.net/gh/r-a-y/mobile-hosts@master/AdguardTracking.txt
+# AdguardMobileAds.txt
+# https://gcore.jsdelivr.net/gh/r-a-y/mobile-hosts@master/AdguardMobileAds.txt
+# AdguardMobileSpyware.txt
+# https://gcore.jsdelivr.net/gh/r-a-y/mobile-hosts@master/AdguardMobileSpyware.txt
+# EasyPrivacySpecific.txt
+# https://gcore.jsdelivr.net/gh/r-a-y/mobile-hosts@master/EasyPrivacySpecific.txt
+# EasyPrivacy3rdParty.txt
+# https://gcore.jsdelivr.net/gh/r-a-y/mobile-hosts@master/EasyPrivacy3rdParty.txt
+
+# neodevhost
+# https://gcore.jsdelivr.net/gh/neodevpro/neodevhost@master/host
