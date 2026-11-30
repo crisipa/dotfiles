@@ -1,0 +1,173 @@
+abi <abi/4.0>,
+
+include <tunables/global>
+
+# 关于多人游戏：TCP 是必须的，UDP 可以不给
+# TODO: fix-openj9
+
+profile prismlauncher /usr/bin/prismlauncher {
+  include <abstractions/base>
+  include <abstractions/qt>
+  include <abstractions/kde-base>
+  include <abstractions/fontconfig-cache-read>
+  include <abstractions/ssl_certs>
+  include <abstractions/audio-client>
+
+  # prism
+  /usr/bin/prismlauncher mr,
+  /usr/share/PrismLauncher/* r,
+  owner @{user_config_dirs}/PrismLauncherrc.lock rwk,
+  owner @{user_share_dirs}/PrismLauncher/ r,
+  owner @{user_share_dirs}/PrismLauncher/** rw,
+  owner @{user_share_dirs}/PrismLauncher/prismlauncher.cfg.lock k,
+  owner link @{user_share_dirs}/PrismLauncher/** -> @{user_share_dirs}/PrismLauncher/**,
+
+  # minecraft
+  owner @{HOME}/.minecraft/ r,
+  owner @{HOME}/.minecraft/** rw,
+  owner @{HOME}/.minecraft/**/*.lock k,
+  owner link @{HOME}/.minecraft/** -> @{HOME}/.minecraft/**/#@{int8},
+  owner link @{HOME}/.minecraft/instgroups.json -> @{HOME}/.minecraft/#@{int8},
+  owner link @{HOME}/.minecraft/instgroups.json.@{rand6} -> @{HOME}/.minecraft/#@{int8},
+
+  # signal
+  signal send set=kill peer=prism_java,
+
+  # net
+  /etc/hosts          r,
+  /etc/resolv.conf    r,
+  network tcp,
+  network udp,
+
+  # misc
+  /usr/share/fonts/** r,
+  owner /tmp/* rw,
+  owner /tmp/*-lockfile k,
+
+  # proc
+  owner @{PROC}/@{pid}/fd/ r,
+  owner @{PROC}/@{pid}/mountinfo r,
+  owner @{PROC}/@{pid}/mounts r,
+
+  # cred
+  deny @{PROC}/sys/kernel/random/boot_id r,
+  deny /etc/machine-id r,
+
+  # exec
+  @{lib}/jvm/*/bin/java Pix -> prism_java,
+}
+
+profile prism_java {
+  include <abstractions/base>
+  include <abstractions/cgroup-limits>
+  include <abstractions/wayland-strict>
+  include <abstractions/X-strict>
+  include <abstractions/graphics>
+  include <abstractions/icons>
+  include <abstractions/audio-client>
+
+  # java
+  @{lib}/jvm/ r,
+  @{lib}/jvm/*/** r,
+  @{lib}/jvm/*/lib/** mr,
+  /etc/java/** r,
+  /etc/java@{d}{@{d},}-openjdk/** r,
+  /etc/ca-certificates/extracted/java-cacerts.jks r,
+  /var/lib/ca-certificates/java-cacerts r,
+  /usr/share/java/ r,
+  /usr/share/java/** mr,
+
+  # prism and minecraft
+  /usr/share/PrismLauncher/*.jar r,
+  owner @{user_share_dirs}/PrismLauncher/libraries/**/*.jar r,
+  owner @{HOME}/.minecraft/** rw,
+  owner @{HOME}/.minecraft/*/minecraft/.lwjgl/**/*.so mk,
+  owner @{user_share_dirs}/PrismLauncher/assets/** r,
+  owner @{HOME}/.minecraft/**/*.lock  k,
+
+  # signal
+  signal receive set=kill peer=prismlauncher,
+
+  # modloader
+  owner @{user_share_dirs}/PrismLauncher/libraries/net/minecraft/ w,
+  owner @{user_share_dirs}/PrismLauncher/libraries/net/minecraft/client/ w,
+  owner @{user_share_dirs}/PrismLauncher/libraries/net/minecraft/client/*/ w,
+  # forge
+  owner /tmp/forge_installer*/ rw,
+  owner /tmp/forge_installer*/** rw,
+  owner @{user_share_dirs}/PrismLauncher/libraries/de/oceanlabs/mcp/mcp_config/*-@{int8}.@{int6}/mcp_config-*-@{int8}.@{int6}.zip r,
+  owner @{user_share_dirs}/PrismLauncher/libraries/de/oceanlabs/mcp/mcp_config/*-@{int8}.@{int6}/mcp_config-*-mappings{,-merged}.txt rw,
+  owner @{user_share_dirs}/PrismLauncher/libraries/net/minecraft/client/*/client-*-{mappings.tsrg,official.jar} rw,
+  owner @{user_share_dirs}/PrismLauncher/libraries/net/minecraftforge/forge/*/forge-*-client.jar rw,
+  # neoforge
+  owner /tmp/neoforge_installer*/ rw,
+  owner /tmp/neoforge_installer*/** rw,
+  owner @{user_share_dirs}/PrismLauncher/libraries/net/neoforged/neoform/*-@{int8}.@{int6}/neoform-*-@{int8}.@{int6}.zip r,
+  owner @{user_share_dirs}/PrismLauncher/libraries/net/neoforged/neoform/*-@{int8}.@{int6}/neoform-*-@{int8}.@{int6}-mappings{,-merged}.txt rw,
+  owner @{user_share_dirs}/PrismLauncher/libraries/net/minecraft/client/*-@{int8}.@{int6}/client-*-@{int8}.@{int6}-mappings{,-merged}.txt rw,
+  owner @{user_share_dirs}/PrismLauncher/libraries/net/minecraft/client/*-@{int8}.@{int6}/client-*-@{int8}.@{int6}-{slim,extra,srg}.jar{,.cache} rw,
+  owner @{user_share_dirs}/PrismLauncher/libraries/net/neoforged/neoforge/*/neoforge-*-client.jar rw,
+  # fabric and quilt might not need rules
+
+  # net
+  /etc/hosts          r,
+  /etc/resolv.conf    r,
+  network tcp,
+  network udp,
+
+  # exec
+  @{lib}/jvm/*/lib/jspawnhelper Pix -> prism_jspawnhelper,
+
+  # proc
+  owner @{PROC}/@{pid}/cmdline r,
+  owner @{PROC}/@{pid}/comm r,
+  owner @{PROC}/@{pid}/stat r,
+  owner @{PROC}/@{pid}/task/@{tid}/comm w,
+  owner @{PROC}/@{pid}/mountinfo r,
+  owner @{PROC}/@{pid}/mounts r,
+
+  # cred
+  deny @{PROC}/sys/kernel/random/boot_id r,
+  deny /etc/machine-id r,
+  @{sys}/devices/virtual/dmi/id/bios_vendor r,
+  @{sys}/devices/virtual/dmi/id/board_vendor r,
+  @{sys}/devices/virtual/dmi/id/product_name r,
+  @{sys}/devices/virtual/dmi/id/sys_vendor r,
+
+  # 大页支持
+  @{sys}/kernel/mm/hugepages/ r,
+  @{sys}/kernel/mm/transparent_hugepage/enabled r,
+  @{sys}/kernel/mm/transparent_hugepage/shmem_enabled r,
+  @{sys}/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+
+  # tmp
+  /tmp/ r,
+  owner /tmp/* rw,
+  owner /tmp/jna*.tmp rwm,
+  deny /var/tmp/* rw,
+  deny owner @{user_cache_dirs}/** rw,
+
+  # openj9
+  # not usable
+  # @{PROC}/1/sched r,
+
+  # misc
+  # @{lib}/ r,
+  deny owner @{PROC}/@{pid}/coredump_filter rw,
+}
+
+profile prism_jspawnhelper {
+  include <abstractions/base>
+
+  # prism and minecraft
+  /usr/share/PrismLauncher/*.jar r,
+  owner @{HOME}/.minecraft/** rw,
+  owner @{user_share_dirs}/PrismLauncher/libraries/**/*.jar r,
+
+  # proc
+  owner @{PROC}/@{pid}/fd/ r,
+
+  # exec
+  @{bin}/uname pix -> uname,
+  @{bin}/lspci pix -> lspci,
+}
